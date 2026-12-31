@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "project": "Retail shelving range",
+  "destination": "Seattle, WA, United States",
+  "currency": "USD",
+  "term": "DAP",
+  "place": "Seattle, WA 98101, United States",
+  "packing": "Two pieces per retail carton. Quote plain and private-label packs separately.",
+  "sample": "Please quote one sample pair before production.",
+  "deadline": "",
+  "notes": "Please list tooling, freight and production lead time separately.",
+  "contact": "",
+  "items": [
+    {
+      "part": "Decorative shelf bracket",
+      "reference": "SB-200",
+      "qty": "500",
+      "unit": "pieces",
+      "material": "Steel, grade to confirm",
+      "finish": "Matte black powder coat",
+      "dimensions": "Equal arms, 200 × 200 mm",
+      "requirements": "Please provide a dimensioned drawing and specify the mounting hardware included."
+    }
+  ]
+}

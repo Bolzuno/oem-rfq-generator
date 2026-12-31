@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Write a supplier-ready hardware RFQ in your browser. Supports multiple parts, packaging, quote terms, CSV export and a printable brief. Works offline.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>OEM quote request · Bolzuno</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="actions.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to tool</a>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand"><img src="bolzuno.png" alt="Bolzuno" width="147" height="49"><span>Open hardware tools</span></div>
+      <a href="https://github.com/Bolzuno/oem-rfq-generator" rel="noreferrer">View on GitHub ↗</a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="lead">
+      <div>
+        <div class="eyebrow">03 / Sourcing</div>
+        <h1>OEM quote request</h1>
+        <p>Draft a request for quotation with quantities, drawings, finishes and delivery requirements.</p>
+      </div>
+      <div class="toolbar">
+  <button class="plain" id="example">Use example</button>
+  <button id="new">Start blank</button>
+</div>
+    </div>
+    <noscript>This offline tool needs JavaScript. No data is submitted.</noscript>
+    <div class="layout">
+      <section class="panel form-side no-print" aria-labelledby="partsHeading">
+        <div class="spread">
+          <h2 id="partsHeading">Parts &amp; quantities</h2>
+          <button id="add" class="plain">＋ Add part</button>
+        </div>
+        <div class="notice" id="error" role="alert"></div>
+        <a id="jumpPreview" class="no-print" href="#result">Preview &amp; export ↓</a>
+        <div id="items"></div>
+        <div class="spread"><h2>Quote details</h2><span class="count">Order</span></div>
+        <div class="fields" id="order">
+          <label class="wide">Project or RFQ number<input id="project" placeholder="Optional reference"></label>
+          <label class="wide">Destination<input id="destination" placeholder="City, region and country"></label>
+          <label>Currency<select id="currency"></select></label>
+          <label>Delivery term<select id="term"></select></label>
+          <label id="placeRow" class="wide">Named place or port <span id="requiredPlace">*</span><input id="place" placeholder="Include a postal code if known"></label>
+          <label class="wide">Packaging<textarea rows="2" id="packing" placeholder="Pieces per box, labeling and private brand requirements"></textarea></label>
+          <label class="wide">Samples<input id="sample" placeholder="Quantity and approval requirements"></label>
+          <label class="wide">Reply requested by<input type="date" id="deadline"></label>
+          <label class="wide">Notes<textarea rows="3" id="notes" placeholder="Lead time, documents, samples or repeat orders"></textarea></label>
+          <label class="wide">Your sign-off <small>(optional)</small><input id="contact" autocomplete="off" placeholder="Name or company"></label>
+        </div>
+        <p class="hint">* Required to export. A delivery term other than “Supplier proposal” also needs a named place or port.</p>
+        <hr>
+        <div class="actions">
+          <button id="saveDraft"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Save draft</button>
+          <button id="loadDraft">Open draft</button>
+          <input id="upload" type="file" accept=".json,application/json" hidden aria-label="Choose a saved JSON draft">
+        </div>
+        <p class="hint">Drafts are local JSON files. Save a copy before closing this tab. Only open files you trust.</p>
+      </section>
+      <section class="panel preview" id="result" aria-labelledby="previewHeading">
+        <div class="preview-head no-print">
+          <div class="spread"><h2 id="previewHeading">Supplier preview</h2><span class="count" id="lineCount"></span></div>
+          <p id="summary" aria-live="polite"></p>
+        </div>
+        <div class="sheet">
+          <div class="spread no-print">
+            <span id="state" class="filetag">Example</span>
+            <span class="mono">RFQ / EN</span>
+          </div>
+          <div id="letter" tabindex="0" role="region" aria-label="RFQ text"></div>
+        </div>
+        <div class="no-print export">
+          <p id="issues" aria-live="polite" class="notice"></p>
+          <div class="actions">
+            <button id="copy" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg> Copy RFQ</button>
+            <button id="text"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> TXT</button>
+            <button id="csv"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> CSV</button>
+            <button id="print"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg> Print / PDF</button>
+          </div>
+          <p class="hint">Check all fields before sharing. This page never contacts a supplier. Attach drawings separately when you send the request.</p>
+          <a id="jump" href="#partsHeading">Edit details ↑</a>
+        </div>
+      </section>
+    </div>
+    <template id="partTemplate">
+      <fieldset class="part">
+        <legend>Part <span></span></legend>
+        <button class="plain remove" type="button">Remove</button>
+        <div class="fields">
+          <label class="wide">Product *<input data-key="part" required placeholder="e.g. Shelf bracket" list="products"></label>
+          <label>Quantity *<input data-key="qty" inputmode="numeric" required placeholder="e.g. 500"></label>
+          <label>Unit<select data-key="unit"></select></label>
+          <label class="wide">Item code or SKU<input data-key="reference" placeholder="Buyer or supplier reference"></label>
+          <label>Material<input data-key="material" placeholder="Grade or material"></label>
+          <label>Finish<input data-key="finish" placeholder="Color or coating"></label>
+          <label class="wide">Size, units &amp; drawing revision<textarea data-key="dimensions" rows="2" placeholder="e.g. 200 × 200 mm, drawing A01 rev B"></textarea></label>
+          <label class="wide">Technical requirements<textarea data-key="requirements" rows="3" placeholder="Tolerances, application, inspection and documents"></textarea></label>
+        </div>
+      </fieldset>
+    </template>
+    <datalist id="products">
+      <option value="Decorative shelf bracket"></option>
+      <option value="Closet shelf and rod bracket"></option>
+      <option value="Wood gate hardware kit"></option>
+      <option value="No-drill window AC support bracket"></option>
+    </datalist>
+    <dialog id="confirm" class="no-print" aria-labelledby="confirmHeading">
+      <h2 id="confirmHeading">Replace this draft?</h2>
+      <p class="hint">Unsaved entries in the current draft will be replaced. Save a local copy first if needed.</p>
+      <form method="dialog" class="actions"><button value="cancel" autofocus>Keep editing</button><button value="ok" class="dark">Continue</button></form>
+    </dialog>
+  </main>
+  <p id="status" role="status" aria-live="polite"></p>
+  <dialog id="manualCopy" aria-labelledby="copyTitle" class="no-print">
+    <h2 id="copyTitle">Copy the selected text</h2>
+    <p class="hint">Use the copy command on your device.</p>
+    <textarea id="copyArea" rows="10" readonly aria-label="Text to copy"></textarea>
+    <form method="dialog"><button class="dark">Close</button></form>
+  </dialog>
+  <footer><div class="wrap">
+    <span>Bolzuno · Runs locally in your browser. No uploads or tracking scripts.</span>
+    <a href="https://bolzuno.com/oem-odm.html?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=hardware_tools&amp;utm_content=rfq_builder" rel="noreferrer">OEM requirements guide ↗</a>
+  </div></footer>
+</body>
+</html>
